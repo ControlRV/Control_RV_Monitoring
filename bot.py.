@@ -1,0 +1,61 @@
+
+import os
+import requests
+from flask import Flask, request
+
+TOKEN = os.environ["BOT_TOKEN"]
+API = f"https://api.telegram.org/bot{TOKEN}"
+
+app = Flask(__name__)
+
+def send(chat_id, text, keyboard=None):
+    data = {"chat_id": chat_id, "text": text}
+    if keyboard:
+        data["reply_markup"] = keyboard
+    requests.post(f"{API}/sendMessage", json=data, timeout=20)
+
+def menu():
+    return {
+        "inline_keyboard": [
+            [{"text": "🔔 Повітряна тривога", "callback_data": "alert"}],
+            [{"text": "💡 Графіки відключень", "callback_data": "light"}],
+            [{"text": "📡 Ситуація на Рівненщині", "callback_data": "region"}],
+            [{"text": "📢 Повідомити інформацію", "callback_data": "report"}],
+            [{"text": "📣 Наш канал", "url": "https://t.me/control_rv"}]
+        ]
+    }
+
+@app.route("/", methods=["GET"])
+def home():
+    return "Control_RV bot is running!"
+
+@app.route("/webhook", methods=["POST"])
+def webhook():
+    update = request.get_json(force=True)
+
+    if "message" in update:
+        msg = update["message"]
+        chat_id = msg["chat"]["id"]
+        if msg.get("text") == "/start":
+            send(chat_id, "Вітаємо у Control_RV! 🇺🇦\nОберіть розділ:", menu())
+
+    if "callback_query" in update:
+        q = update["callback_query"]
+        answers = {
+            "alert": "🔔 Стежте за офіційними сповіщеннями про тривогу.",
+            "light": "💡 Актуальні графіки шукайте в каналі Control_RV.",
+            "region": "📡 Стежте за оновленнями на Рівненщині.",
+            "report": "📢 Напишіть наступним повідомленням свою інформацію."
+        }
+        requests.post(
+            f"{API}/answerCallbackQuery",
+            json={"callback_query_id": q["id"]},
+            timeout=20
+        )
+        send(q["message"]["chat"]["id"],
+             answers.get(q["data"], "Оберіть розділ."), menu())
+
+    return "OK"
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
