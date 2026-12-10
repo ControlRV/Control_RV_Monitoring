@@ -40,20 +40,26 @@ def webhook():
             send(chat_id, "Вітаємо у Control_RV! 🇺🇦\nОберіть розділ:", menu())
 
     if "callback_query" in update:
-        q = update["callback_query"]
+    q = update["callback_query"]
+
+    requests.post(
+        f"{API}/answerCallbackQuery",
+        json={"callback_query_id": q["id"]},
+        timeout=20
+    )
+
+    if q.get("data") != "light":
         answers = {
             "alert": "🔔 Стежте за офіційними сповіщеннями про тривогу.",
-            "light": "💡 Актуальні графіки шукайте в каналі Control_RV.",
             "region": "📡 Стежте за оновленнями на Рівненщині.",
             "report": "📢 Напишіть наступним повідомленням свою інформацію."
         }
-        requests.post(
-            f"{API}/answerCallbackQuery",
-            json={"callback_query_id": q["id"]},
-            timeout=20
-        )
-        send(q["message"]["chat"]["id"],
-             answers.get(q["data"], "Оберіть розділ."), menu())
+
+        send(
+            q["message"]["chat"]["id"],
+            answers.get(q["data"], "Оберіть розділ."),
+            menu()
+        
 
     return "OK"
 
