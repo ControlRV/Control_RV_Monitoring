@@ -18,7 +18,7 @@ def menu():
     return {
         "inline_keyboard": [
             [{"text": "🔔 Повітряна тривога", "callback_data": "alert"}],
-            [{"text": "💡 Графіки відключень", "callback_data": "light"}],
+         💡[{"text": "💡 Графіки відключень", "url": "https://www.roe.vsei.ua/"}],
             [{"text": "📡 Ситуація на Рівненщині", "callback_data": "region"}],
             [{"text": "📢 Повідомити інформацію", "callback_data": "report"}],
             [{"text": "📣 Наш канал", "url": "https://t.me/control_rv"}]
